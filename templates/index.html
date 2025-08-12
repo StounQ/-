@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <title>YouTube Hot Topic Finder</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2em; }
+        label { margin-right: 1em; }
+        table { border-collapse: collapse; margin-top: 1em; }
+        th, td { border: 1px solid #ccc; padding: 0.4em 0.6em; }
+    </style>
+</head>
+<body>
+    <h1>Рекомендатор горячих тем YouTube</h1>
+    <form method="post">
+        <label>
+            Регион:
+            <input type="text" name="region" value="{{ region }}" />
+        </label>
+        <label>
+            Язык:
+            <select name="language">
+                <option value="english" {% if language == 'english' %}selected{% endif %}>English</option>
+                <option value="russian" {% if language == 'russian' %}selected{% endif %}>Russian</option>
+            </select>
+        </label>
+        <label>
+            Количество тем:
+            <input type="number" name="top_n" value="{{ top_n }}" min="20" max="100" />
+        </label>
+        <button type="submit">Анализировать</button>
+    </form>
+
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    {% if topics %}
+        <h2>Топ {{ topics|length }} тем для региона {{ region }}:</h2>
+        <table>
+            <tr><th>#</th><th>Тема</th><th>Вес</th></tr>
+            {% for phrase, score in topics %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ phrase }}</td>
+                    <td>{{ '%.2f'|format(score) }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+</body>
+</html>
